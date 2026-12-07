@@ -1,5 +1,4 @@
 namespace LibraryApp;
-
 public class Program
 {
     // make these accessible for entire program.cs
@@ -178,6 +177,9 @@ public class Program
                         Book selectedBook = returnableBooks[index];
 
                         catalog.ReturnBook(selectedBook.Isbn, member.MemberId);
+                        // removes the book from the member's checked out list in memory and write the updated list to file
+                        member.CheckedOutBooks.Remove(selectedBook);
+                        member.fileWrite();
                     }
                     else
                     {
