@@ -134,6 +134,8 @@ namespace LibraryApp
         }
         #endregion
         #region Add Fine
+
+        
         public void AddFine(decimal amount)
         {
             if (amount <= 0 || decimal.Round(amount, 2) != amount)

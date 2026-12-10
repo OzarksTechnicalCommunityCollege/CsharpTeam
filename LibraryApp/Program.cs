@@ -74,7 +74,7 @@ public class Program
         {
             Console.WriteLine($"Signed in as: {signedInMember.Name}");
             Console.WriteLine("Please choose an option:\n1. Checkout book\n2. Return Book\n3. Reserve a Book\n4. Show My Reserved Books\n" +
-                "5. Show My Checked Out Books\n6. Swap members\n7. Exit");
+                "5. Show My Checked Out Books\n6. Swap members\n7. View Fine Balance \n8. Pay Full Fine \n9. Exit");
             string? userChoice = Console.ReadLine();
 
             // menu choices go to the associated method
@@ -102,8 +102,17 @@ public class Program
             {
                 SwapMembers();
             }
-            // exits program, maybe just change this to if they give a blank string, so if we add more menu options they dont have to be 5,6,7 etc...
             else if (userChoice == "7")
+            {
+                ViewFineBalance();
+            }
+            else if (userChoice == "8")
+            {
+                PayFullFine();
+
+            }
+            // exits program, maybe just change this to if they give a blank string, so if we add more menu options they dont have to be 5,6,7 etc...
+            else if (userChoice == "9")
             {
                 Console.WriteLine("Exiting the application.");
                 break;
