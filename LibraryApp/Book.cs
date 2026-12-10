@@ -16,6 +16,8 @@ public class Book
     public DateTime? DueDate { get; set; }
     public bool isOverdue = false;
 
+    private const decimal DailyFineRate = 0.50m;
+
     public Book(string title, string author, string isbn, int totalCopies)
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -156,4 +158,5 @@ public class Book
             isOverdue = false;
         }
     }
+
 }

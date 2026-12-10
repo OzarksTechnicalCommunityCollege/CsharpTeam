@@ -12,6 +12,8 @@ namespace LibraryApp
         private int _memberId;
         private List<Book> _checkedOutBooks = new();
 
+        private decimal _fineBalance = 0.00m;
+
         //private variables for password handling
         private string _salt;
         private string _hashedPassword;
@@ -22,6 +24,9 @@ namespace LibraryApp
         public List<Book> CheckedOutBooks { get { return _checkedOutBooks; } set { _checkedOutBooks = value; } }
         public readonly string? Salt;
         public readonly string? HashedPassword;
+
+        public decimal FineBalance { get; private set; } = 0.00m;
+        
 
         // Constructor
         public Member(string name, int memberId, string password)
@@ -125,6 +130,26 @@ namespace LibraryApp
             else if (plainpassword.Length < 8)
                 throw new ArgumentException("Password must be at least 8 characters long.", nameof(plainpassword));
             return PasswordHasher.Verify(plainpassword, _hashedPassword, _salt);
+        }
+        #endregion
+        #region Add Fine
+        public void AddFine(decimal amount)
+        {
+            if (amount <= 0 || decimal.Round(amount, 2) != amount)
+                throw new ArgumentException(
+                    "Not a valid amount");
+            FineBalance += amount;
+        }
+        #endregion
+        #region Pay Full Fine
+        public void PayFullFine()
+        {
+            if (FineBalance == 0)
+                throw new InvalidOperationException(
+                    "You have no outstanding fines.");
+
+            FineBalance = 0.00m;
+                
         }
         #endregion
     }//end of Member

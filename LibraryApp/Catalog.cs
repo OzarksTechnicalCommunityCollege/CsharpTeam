@@ -114,6 +114,16 @@ public class Catalog
             return null;
         }
     }
+    //fine and fees
+    public decimal GetMemberFineBalance(int memberId)
+    {
+        return FindMemberById(memberId).FineBalance;
+    }
+
+    public void PayMemberFullfine(int memberId)
+    {
+        FindMemberById(memberId).PayFullFine();
+    }
 
     public void CheckOutBook(string isbn, int memberId)
     {
