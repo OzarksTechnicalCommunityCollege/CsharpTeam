@@ -1,3 +1,5 @@
+using System.Security.Cryptography.X509Certificates;
+
 namespace LibraryApp;
 
 public class Program
@@ -37,6 +39,14 @@ public class Program
 
                 catalog.FileWrite();
             }
+            //sample fine for member
+            member.AddFine(5.00m);
+            
+            //make sure member is registered
+            if (!catalog.Members.Contains(member))
+            {
+                catalog.AddMember(member);
+            }
 
             DisplayMenu();
         }
@@ -64,7 +74,7 @@ public class Program
         {
             Console.WriteLine($"Signed in as: {signedInMember.Name}");
             Console.WriteLine("Please choose an option:\n1. Checkout book\n2. Return Book\n3. Reserve a Book\n4. Show My Reserved Books\n" +
-                "5. Show My Checked Out Books\n6. Swap members\n7. Exit");
+                "5. Show My Checked Out Books\n6. Swap members\n7. View Fine Balance \n8. Pay Full Fine \n9. Exit");
             string? userChoice = Console.ReadLine();
 
             // menu choices go to the associated method
@@ -92,13 +102,32 @@ public class Program
             {
                 SwapMembers();
             }
-            // exits program, maybe just change this to if they give a blank string, so if we add more menu options they dont have to be 5,6,7 etc...
             else if (userChoice == "7")
+            {
+                ViewFineBalance();
+            }
+            else if (userChoice == "8")
+            {
+                PayFullFine();
+
+            }
+            // exits program, maybe just change this to if they give a blank string, so if we add more menu options they dont have to be 5,6,7 etc...
+            else if (userChoice == "9")
             {
                 Console.WriteLine("Exiting the application.");
                 catalog.FileWrite(); // Write to file to save the catalog state before exiting
                 break;
             }
+            else if (userChoice == "5")
+            {
+                ViewFineBalance();
+            }
+            else if (userChoice == "6")
+            {
+                PayFullFine();
+
+            }
+
             else
             {
                 Console.WriteLine("Error: Invalid Input");
@@ -343,5 +372,44 @@ public class Program
         Console.WriteLine("Press 'enter' to continue.");
         Console.ReadLine();
         ClearConsole();
+    }
+
+    public static void ViewFineBalance()
+    {
+        ClearConsole();
+
+        try
+        { decimal balance = catalog.GetMemberFineBalance(member.MemberId);
+            Console.WriteLine($"Fine balance: {balance:C2}");
+
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        Console.WriteLine("Press 'enter' to continue.");
+        Console.ReadLine();
+        ClearConsole();
+    }
+
+    public static void PayFullFine()
+    {
+        ClearConsole();
+        try
+        {
+            catalog.PayMemberFullfine(member.MemberId);
+
+            Console.WriteLine("Fine successfully paid.");
+            Console.WriteLine($"Balance: {member.FineBalance:C2}");
+
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        Console.WriteLine("Press 'enter' to continue.");
+        Console.ReadLine();
+        ClearConsole();
+    
     }
 }
