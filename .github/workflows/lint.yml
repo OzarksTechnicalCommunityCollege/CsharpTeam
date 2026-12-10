@@ -1,4 +1,4 @@
-name: Lint (C#)
+name: CI (C#)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  roslyn:
+  lint-and-test:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,3 +27,30 @@ jobs:
 
       - name: Check formatting
         run: dotnet format --verify-no-changes --no-restore
+
+      - name: Run tests
+        run: dotnet test --no-build --verbosity normal
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln-report.txt
+          if grep -q "has the following vulnerable" vuln-report.txt; then
+            echo "Vulnerable packages found — see report above"
+            exit 1
+          fi
+          echo "No vulnerable packages found."

@@ -10,8 +10,8 @@ public class Catalog
     private readonly List<Book> _books = new();
     private readonly List<Member> _members = new();
 
-    public IReadOnlyList<Book> Books => _books.AsReadOnly();
-    public IReadOnlyList<Member> Members => _members.AsReadOnly();
+    public IReadOnlyList<Book> Books => _books;
+    public IReadOnlyList<Member> Members => _members;
 
     public void AddBook(Book book)
     {
@@ -60,9 +60,14 @@ public class Catalog
 
         _members.Add(member);
     }
-    public Member? FindMemberById(int memberId)
+    public Member FindMemberById(int memberId)
     {
-        return _members.FirstOrDefault(m => m.MemberId == memberId);
+        Member? member = _members.Find(m => m.MemberId == memberId);
+        if (member == null)
+        {
+            throw new InvalidOperationException($"A member with ID '{memberId}' does not exist.");
+        }
+        return member;
     }
     public List<Member> SearchMembersByName(string nameQuery)
     {
@@ -72,6 +77,42 @@ public class Catalog
         return _members
             .Where(m => m.Name.Contains(nameQuery, StringComparison.OrdinalIgnoreCase))
             .ToList();
+    }
+    public Member RegisterMember(string name, string password)
+    {
+        // Determine the next ID
+        int newMemberId = Members.Count + 1;
+
+        // Construct the Member
+        Member NewMember = new Member(name, newMemberId, password);
+
+        // Add new Member to the Catalog
+        AddMember(NewMember);
+
+        //Return the created Member
+        return FindMemberById(newMemberId);
+    }
+    public Member? AuthenticateMember(int memberId, string password)
+    {
+        // Find Member with matching memberId
+        try
+        {
+            Member? CheckingMember = FindMemberById(memberId);
+            // VerifyPassword
+            try
+            {
+                CheckingMember.VerifyPassword(password);
+                return CheckingMember;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     public void CheckOutBook(string isbn, int memberId)
@@ -96,12 +137,49 @@ public class Catalog
         if (member is null)
             throw new InvalidOperationException($"No member found with the ID of '{memberId}'.");
 
-        member.Return(book);
+
         book.Return(member);
+        member.Return(book);
     }
 
     public int TotalAvailableCopies()
     {
         return _books.Sum(b => b.AvailableCopies);
+    }
+    // function to write the catalog to a file, will overwrite the file if it already exists
+    public void FileWrite()
+    {
+        using (StreamWriter writer = new StreamWriter("catalog.csv"))
+        {
+            foreach (var book in _books)
+            {
+                writer.WriteLine($"{book.Title},{book.Author},{book.Isbn},{book.TotalCopies},{book.AvailableCopies}");
+            }
+        }
+    }
+    // reads catalog into memory from file
+    public void FileRead()
+    {
+        if (!File.Exists("catalog.csv"))
+            return;
+        using (StreamReader reader = new StreamReader("catalog.csv"))
+        {
+            string? line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                var parts = line.Split(',');
+                if (parts.Length == 5)
+                {
+                    string title = parts[0];
+                    string author = parts[1];
+                    string isbn = parts[2];
+                    int totalCopies = int.Parse(parts[3]);
+                    int availableCopies = int.Parse(parts[4]);
+                    var book = new Book(title, author, isbn, totalCopies);
+                    // set the available copies to the value read from the file
+                    _books.Add(book);
+                }
+            }
+        }
     }
 }
